@@ -1,0 +1,72 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { getProject, getPageHtml } from "../../../lib/notion";
+
+const { slug } = Astro.params;
+const project = await getProject(slug!);
+
+if (!project) return Astro.redirect("/projects");
+
+const html = await getPageHtml(project.id);
+---
+
+<Layout title={project.name}>
+  <article class="px-6 md:px-16 max-w-3xl mx-auto py-20">
+    <div class="mb-12 space-y-4">
+      <a href="/projects" class="text-zinc-500 text-sm hover:text-zinc-300 transition-colors">
+        ← 프로젝트로
+      </a>
+      <div class="space-y-3">
+        <div class="flex flex-wrap gap-1.5">
+          {project.tags.map((tag) => (
+            <span class="px-2 py-0.5 bg-zinc-800 text-zinc-400 text-xs rounded-full">
+              {tag}
+            </span>
+          ))}
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight">{project.name}</h1>
+        {project.description && (
+          <p class="text-zinc-400 text-lg leading-relaxed whitespace-pre-line">{project.description}</p>
+        )}
+        <div class="flex gap-4 pt-2">
+          {project.url && (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 bg-zinc-100 text-zinc-950 text-sm font-medium rounded-full hover:bg-white transition-colors"
+            >
+              Live →
+            </a>
+          )}
+          {project.github && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 border border-zinc-700 text-zinc-300 text-sm font-medium rounded-full hover:border-zinc-500 hover:text-zinc-100 transition-colors"
+            >
+              GitHub →
+            </a>
+          )}
+          {project.log && (
+            <a
+              href={`/projects/${slug}/log`}
+              class="px-4 py-2 border border-zinc-700 text-zinc-300 text-sm font-medium rounded-full hover:border-zinc-500 hover:text-zinc-100 transition-colors"
+            >
+              작업 일지 →
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+
+    {project.thumbnail && (
+      <div class="mb-12 rounded-2xl overflow-hidden">
+        <img src={project.thumbnail} alt={project.name} class="w-full object-cover" />
+      </div>
+    )}
+
+    <div class="prose prose-invert prose-zinc max-w-none" set:html={html} />
+  </article>
+</Layout>

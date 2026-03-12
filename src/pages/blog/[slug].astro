@@ -1,0 +1,41 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getBlogPost, getPageHtml } from "../../lib/notion";
+
+const { slug } = Astro.params;
+const post = await getBlogPost(slug!);
+
+if (!post) return Astro.redirect("/blog");
+
+const html = await getPageHtml(post.id);
+---
+
+<Layout title={post.name}>
+  <article class="px-6 md:px-16 max-w-3xl mx-auto py-20">
+    <div class="mb-12 space-y-4">
+      <a href="/blog" class="text-zinc-500 text-sm hover:text-zinc-300 transition-colors">
+        ← 블로그로
+      </a>
+      <div class="space-y-3">
+        <div class="flex flex-wrap gap-1.5">
+          {post.tags.map((tag) => (
+            <span class="px-2 py-0.5 bg-zinc-800 text-zinc-400 text-xs rounded-full">
+              {tag}
+            </span>
+          ))}
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight">{post.name}</h1>
+        {post.date && (
+          <time class="text-zinc-500 text-sm">
+            {new Date(post.date).toLocaleDateString("ko-KR", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            })}
+          </time>
+        )}
+      </div>
+    </div>
+    <div class="prose prose-invert prose-zinc max-w-none" set:html={html} />
+  </article>
+</Layout>

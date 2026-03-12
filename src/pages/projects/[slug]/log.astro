@@ -1,0 +1,86 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { getProject, getProjectLog } from "../../../lib/notion";
+
+const { slug } = Astro.params;
+const project = await getProject(slug!);
+
+if (!project || !project.log) return Astro.redirect(`/projects/${slug}`);
+
+const months = await getProjectLog(project.log);
+const totalDays = months.reduce((sum, m) => sum + m.days, 0);
+---
+
+<Layout title={`${project.name} — 작업 일지`}>
+  <div class="px-6 md:px-16 max-w-5xl mx-auto py-20">
+
+    <!-- 헤더 -->
+    <div class="mb-16 space-y-3">
+      <a href={`/projects/${slug}`} class="text-zinc-500 text-sm hover:text-zinc-300 transition-colors">
+        ← {project.name}
+      </a>
+      <p class="text-zinc-500 text-sm">{totalDays}일의 기록</p>
+    </div>
+
+    <!-- 본문 + sticky TOC -->
+    <div class="flex gap-16 items-start">
+
+      <!-- 본문 -->
+      <div class="flex-1 min-w-0 space-y-24">
+        {months.map((month) => (
+          <section id={month.id}>
+            <!-- 월 구분 헤더 -->
+            <div class="mb-10">
+              <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-zinc-500">
+                {month.title}
+              </h2>
+            </div>
+            <!-- 해당 월 콘텐츠 -->
+            <div class="prose prose-invert prose-zinc max-w-none" set:html={month.html} />
+          </section>
+        ))}
+      </div>
+
+      <!-- sticky TOC -->
+      {months.length > 0 && (
+        <aside class="hidden lg:block w-36 shrink-0 self-start sticky top-28">
+          <p class="text-zinc-500 text-xs uppercase tracking-widest mb-3">월별 이동</p>
+          <div class="space-y-1">
+            {months.map((month) => (
+              <a
+                href={`#${month.id}`}
+                class="toc-link block text-sm text-zinc-500 hover:text-zinc-100 transition-colors py-1"
+                data-id={month.id}
+              >
+                {month.title}
+              </a>
+            ))}
+          </div>
+        </aside>
+      )}
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>(".toc-link");
+  const sections = [...links]
+    .map((l) => document.getElementById(l.dataset.id!))
+    .filter(Boolean) as HTMLElement[];
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((l) => l.classList.remove("!text-zinc-100", "font-medium"));
+        const active = document.querySelector<HTMLAnchorElement>(
+          `.toc-link[data-id="${entry.target.id}"]`
+        );
+        active?.classList.add("!text-zinc-100", "font-medium");
+      });
+    },
+    { rootMargin: "-10% 0px -80% 0px" }
+  );
+
+  sections.forEach((s) => observer.observe(s));
+</script>

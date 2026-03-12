@@ -1,0 +1,41 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "sheeep__",
+  description = "박주성 — UX-focused frontend developer & product thinker",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title === "sheeep__" ? title : `${title} — sheeep__`}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased">
+    <header class="fixed top-0 left-0 right-0 z-50 px-6 py-5 flex items-center justify-between">
+      <a href="/" class="text-sm font-medium tracking-tight text-zinc-100 hover:text-white transition-colors">
+        sheeep__
+      </a>
+      <nav class="flex gap-6 text-sm text-zinc-400">
+        <a href="/about" class="hover:text-zinc-100 transition-colors">About</a>
+        <a href="/projects" class="hover:text-zinc-100 transition-colors">Projects</a>
+        <a href="/gallery" class="hover:text-zinc-100 transition-colors">Gallery</a>
+        <a href="/blog" class="hover:text-zinc-100 transition-colors">Blog</a>
+        <a href="/contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+      </nav>
+    </header>
+    <main class="pt-20">
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getProjects } from "../lib/notion";
+
+const projects = await getProjects();
+---
+
+<Layout title="Projects">
+  <section class="px-6 md:px-16 max-w-5xl mx-auto py-20">
+    <div class="space-y-2 mb-12">
+      <p class="text-zinc-500 text-sm tracking-widest uppercase">Projects</p>
+      <h1 class="text-4xl md:text-5xl font-bold tracking-tight">만든 것들</h1>
+    </div>
+
+    {projects.length === 0 ? (
+      <p class="text-zinc-600">아직 프로젝트가 없어요.</p>
+    ) : (
+      <div class="grid md:grid-cols-2 gap-6">
+        {projects.map((project) => {
+          const Card = (
+            <div class="group bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-zinc-600 transition-colors cursor-pointer">
+              {project.thumbnail ? (
+                <div class="aspect-video overflow-hidden">
+                  <img
+                    src={project.thumbnail}
+                    alt={project.name}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+              ) : (
+                <div class="aspect-video bg-zinc-800 flex items-center justify-center">
+                  <span class="text-zinc-600 text-4xl">🐑</span>
+                </div>
+              )}
+              <div class="p-6 space-y-3">
+                <div class="flex flex-wrap gap-1.5">
+                  {project.tags.map((tag) => (
+                    <span class="px-2 py-0.5 bg-zinc-800 text-zinc-400 text-xs rounded-full">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <h2 class="text-xl font-semibold text-zinc-100">{project.name}</h2>
+                <p class="text-zinc-400 text-sm leading-relaxed whitespace-pre-line">{project.description}</p>
+                <div class="flex gap-3 pt-1">
+                  {project.url && (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onclick="event.stopPropagation()"
+                      class="text-xs text-zinc-400 hover:text-zinc-100 transition-colors underline underline-offset-2"
+                    >
+                      Live →
+                    </a>
+                  )}
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onclick="event.stopPropagation()"
+                      class="text-xs text-zinc-400 hover:text-zinc-100 transition-colors underline underline-offset-2"
+                    >
+                      GitHub →
+                    </a>
+                  )}
+                  {project.slug && (
+                    <span class="text-xs text-zinc-500 group-hover:text-zinc-300 transition-colors ml-auto">
+                      케이스 스터디 →
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+          return project.slug ? (
+            <a href={`/projects/${project.slug}`} class="block no-underline">{Card}</a>
+          ) : (
+            Card
+          );
+        })}
+      </div>
+    )}
+  </section>
+</Layout>
